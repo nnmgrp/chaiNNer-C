@@ -279,6 +279,7 @@ def deps_to_dep_info(deps: list[api.Dependency]) -> list[DependencyInfo]:
             package_name=dep.pypi_name,
             display_name=dep.display_name,
             version=dep.version,
+            from_file=dep.from_file,
             extra_index_url=dep.extra_index_url,
             url=dep.url,
             replaces=dep.replaces,

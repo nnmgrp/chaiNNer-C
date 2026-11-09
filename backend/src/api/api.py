@@ -264,6 +264,8 @@ class Dependency:
     extra_index_url: str | None = None
     # A wheel to install instead of the PyPI release (a fork's build of version).
     url: str | None = None
+    # A bundled wheel in dependencies/whls/<package_name>/
+    from_file: str | None = None
     # The distributions that own the same modules under another name (another build of
     # the package, as onnxruntime-gpu is of onnxruntime), or "<distribution>+<label>" for
     # the builds of a distribution whose local version label starts with label
@@ -283,6 +285,7 @@ class Dependency:
             "autoUpdate": self.auto_update,
             "findLink": self.extra_index_url,
             "url": self.url,
+            "fromFile": self.from_file,
             "replaces": list(self.replaces),
         }
 
@@ -296,6 +299,7 @@ class Dependency:
             auto_update=data["autoUpdate"],
             extra_index_url=data["findLink"],
             url=data["url"],
+            from_file=data.get("fromFile"),
             replaces=tuple(data["replaces"]),
         )
 
