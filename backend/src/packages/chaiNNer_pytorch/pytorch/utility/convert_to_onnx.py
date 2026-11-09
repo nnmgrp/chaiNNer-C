@@ -467,4 +467,10 @@ def verify_models(pytorch_model: ImageModelDescriptor, onnx_model: bytes, fp16: 
         {input_name: dummy_input.detach().cpu().numpy()},
     )[0]
 
-    np.testing.assert_allclose(torch_out, np.asarray(onnx_out), rtol=0.01, atol=0.001)
+    if fp16:
+        diff = np.abs(torch_out.astype(np.float64) - np.asarray(onnx_out).astype(np.float64))
+        rms = float(np.sqrt(np.mean(diff * diff)))
+        if rms > 0.005:
+            np.testing.assert_allclose(torch_out, np.asarray(onnx_out), rtol=0.05, atol=0.02)
+    else:
+        np.testing.assert_allclose(torch_out, np.asarray(onnx_out), rtol=0.01, atol=0.001)

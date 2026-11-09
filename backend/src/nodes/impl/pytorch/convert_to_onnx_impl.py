@@ -17,7 +17,14 @@ from spandrel.architectures.SAFMN import SAFMN
 from spandrel.architectures.SCUNet import SCUNet
 
 from ..onnx.model import SIZE_REQ_METADATA_KEY
-from . import attention_export, esrgan_export
+from . import (
+    attention_export,
+    dysample_export,
+    esrgan_export,
+    fourier_export,
+    fp16_export,
+    omnisr_export,
+)
 
 _Descriptor = TypeVar("_Descriptor", bound=ModelDescriptor)
 
@@ -68,6 +75,16 @@ def export_onnx(
     model = attention_export.for_export(model)
     # ESRGAN in FP16: a copy with its dense blocks laid out for TensorRT (exact)
     model = esrgan_export.for_export(model)
+    # DySample: a copy with its sampling grid following the input's size (exact)
+    model = dysample_export.for_export(model)
+    # OmniSR in FP16: a copy that takes its vector lengths and image means in FP32
+    model = omnisr_export.for_export(model)
+    # RetinexFormer, FDAT, DAT in FP16: vector lengths and attention products in FP32
+    model = fp16_export.for_export(model)
+    # GFISRv2 and FIGSR: a copy with their Fourier transforms in valid operators
+    model = fourier_export.for_export(model, opset_version)
+    # FP16 below opset 17: a copy with its LayerNorms in FP32, not the exporter's float64
+    model = fp16_export.for_opset(model, opset_version)
 
     # The trace stores the weights as constants (FakeModel below holds the descriptor,
     # not the module), and a constant must not require grad. Load Model turns grad
