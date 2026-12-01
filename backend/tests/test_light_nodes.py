@@ -594,6 +594,7 @@ def test_the_package_list_is_each_package_as_registered(
                     "autoUpdate": True,
                     "findLink": None,
                     "url": None,
+                    "fromFile": None,
                     "replaces": [],
                 }
             ],

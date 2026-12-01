@@ -45,7 +45,7 @@ import copy
 from typing import TypeVar
 
 import torch
-import torch.nn.functional as F
+import torch.nn.functional as F  # noqa: N812
 from einops import rearrange
 from spandrel import ModelDescriptor
 from spandrel.architectures.__arch_helpers.attention import in_migraphx_export
@@ -169,8 +169,8 @@ class _TokenSpatialAttention(Adaptive_Spatial_Attention):
         x = activation(F.linear(tokens, weight, bias))
         return F.linear(x, conv_1.weight[:, :, 0, 0], conv_1.bias)
 
-    def forward(self, x: torch.Tensor, H: int, W: int) -> torch.Tensor:
-        B, L, C = x.shape
+    def forward(self, x: torch.Tensor, H: int, W: int) -> torch.Tensor:  # noqa: N803
+        B, L, C = x.shape  # noqa: N806
         d = C // self.num_heads
         qkv = self.qkv(x).reshape(B, H, W, 3, self.num_heads, -1)
         v = qkv[:, :, :, 2, :, :d].permute(0, 3, 4, 1, 2).reshape(B, C, H, W)
@@ -201,7 +201,9 @@ class _TokenSpatialAttention(Adaptive_Spatial_Attention):
         heads = self.num_heads // 2
         attened = torch.cat(
             [
-                part[:, :H, :W].reshape(B, H, W, heads, -1)[..., :d].reshape(B, L, C // 2)
+                part[:, :H, :W]
+                .reshape(B, H, W, heads, -1)[..., :d]
+                .reshape(B, L, C // 2)
                 for part in (x_0, x_1)
             ],
             dim=2,
