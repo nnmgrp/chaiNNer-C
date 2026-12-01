@@ -1340,6 +1340,8 @@ class NativeExecutor:
         self.id = id
         self.chain = chain
         self.loop = loop
+        self.__options = options
+        self.__storage_dir = storage_dir
         # The contexts read the engine from this list, not through this executor: nothing this executor holds may
         # refer back to it. server.py never collects after a successful run or preview, so a cycle would keep the
         # executor, and the output an individual run returned (its done future's), alive after the server drops them.
@@ -1466,7 +1468,22 @@ class NativeExecutor:
                 raise
             raise moved from moved.__cause__
         finally:
-            await self.__close()
+            preserve_error = sys.exc_info()[0] is not None
+            try:
+                await self.__close()
+            finally:
+                try:
+                    from nodes.impl.finish_notify import notify_chain_finished
+
+                    notify_chain_finished(
+                        self.__storage_dir,
+                        success=not preserve_error,
+                        settings=self.__options.get_package_settings(
+                            "chaiNNer_standard"
+                        ),
+                    )
+                except BaseException:
+                    logger.exception("Could not send the completion notification")
 
     async def process_regular_node(self, node: FunctionNode) -> RegularOutput:
         output = await self.__drive("regular", self.__position(node.id))

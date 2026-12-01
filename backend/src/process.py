@@ -2472,7 +2472,20 @@ class Executor:
                         preserve_error=preserve_error or sys.exc_info()[0] is not None,
                     )
                 finally:
-                    pass
+                    try:
+                        from nodes.impl.finish_notify import notify_chain_finished
+
+                        notify_chain_finished(
+                            self._storage_dir,
+                            success=not (
+                                preserve_error or sys.exc_info()[0] is not None
+                            ),
+                            settings=self.options.get_package_settings(
+                                "chaiNNer_standard"
+                            ),
+                        )
+                    except BaseException:
+                        logger.exception("Could not send the completion notification")
 
     def resume(self):
         logger.debug(f"Resuming executor {self.id}")
