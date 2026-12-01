@@ -488,6 +488,15 @@ def unused_reason(path: Path, identity: dict) -> str | None:
         return "a set moved aside"
     if path.name.startswith("building-"):
         return "an interrupted build"
+    if path.name.startswith("onnx-"):
+        # A persistent export cache has no manifest. Keep recent ones; drop old
+        # ones by age so stale multi-GB external data does not pile up.
+        days = (time.time() - last_used(path)) / 86400
+        return (
+            f"an unused ONNX export cache, last used {days:.0f} days ago"
+            if days >= UNUSED_DAYS
+            else None
+        )
     if migration_leftover(path):
         return "an interrupted migration"
     try:

@@ -59,9 +59,18 @@ def store_timing_cache(cache: trt.ITimingCache, path: Path) -> None:
 
 
 def compile_stage(
-    name: str, graph: Path, plan: Path, logger: trt.ILogger, timing: Path
+    name: str,
+    graph: Path,
+    plan: Path,
+    logger: trt.ILogger,
+    timing: Path,
+    optimization_level: int = 3,
 ) -> None:
-    """Strongly typed: the graph's own types and Q/DQ pairs decide every precision."""
+    """Strongly typed: the graph's own types and Q/DQ pairs decide every precision.
+
+    `optimization_level` is build effort (TensorRT 0-5), not precision; callers that
+    do not pass it keep the previous behaviour.
+    """
     import tensorrt as trt
 
     builder = trt.Builder(logger)
@@ -83,7 +92,7 @@ def compile_stage(
         else 2048
     ) * 1024**2
     config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, workspace)
-    config.builder_optimization_level = 3
+    config.builder_optimization_level = optimization_level
     config.max_aux_streams = 0
     if name == "dino":
         config.set_flag(trt.BuilderFlag.TF32)
